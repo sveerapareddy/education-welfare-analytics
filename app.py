@@ -17,7 +17,12 @@ except (ValueError, OSError, sqlite3.Error) as exc:
 
 # Only repository-controlled code and validated data are rendered here.
 # No URL parameters, user text or third-party scripts enter this component.
-st.html(render(report), unsafe_allow_javascript=True)
+# The chart needs its own document so that the controls bind after the DOM loads.
+st.iframe(
+    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+    '<style>body{margin:0}</style></head><body>' + render(report) + "</body></html>",
+    height="content",
+)
 
 with st.expander("Explore the underlying SQL results"):
     views = {
