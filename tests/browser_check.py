@@ -1,5 +1,6 @@
 """Check the two local dashboard servers and capture their initial views in CI."""
 
+import csv
 from pathlib import Path
 import re
 from time import monotonic
@@ -34,6 +35,56 @@ def check_width(atlas):
     assert overflow <= 1, f"Dashboard overflows horizontally by {overflow}px"
 
 
+def read_download(page, button):
+    """Inspect the actual file a reader receives, including quoted CSV fields."""
+    with page.expect_download(timeout=12000) as event:
+        button.click()
+    file = event.value
+    assert file.suggested_filename.endswith(".csv")
+    with file.path().open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def check_exports(page, atlas):
+    download = atlas.locator("#csv")
+    current = read_download(page, download)
+    assert len(current) == 6
+    assert current[0]["Urban_percent"] == "76.7"
+    assert current[0]["difference_pp"] == "19.2"
+    assert current[0]["first_source"].endswith("#page=33")
+
+    atlas.locator("#period").select_option("NFHS-5")
+    earlier = read_download(page, download)
+    assert len(earlier) == 5 and earlier[0]["difference_pp"] == "26.5"
+    assert all(row["indicator"] != "Health coverage" for row in earlier)
+    atlas.locator("#period").select_option("NFHS-6")
+
+    atlas.locator("[data-view=change]").click()
+    trends = read_download(page, download)
+    assert len(trends) == 5 and trends[0]["difference_pp"] == "-7.3"
+    assert trends[0]["first_source"].endswith("#page=19")
+
+    atlas.locator("[data-view=compare]").click()
+    atlas.locator("#area").select_option("rural")
+    comparisons = read_download(page, download)
+    assert len(comparisons) == 6
+    health = next(r for r in comparisons if r["indicator"] == "Health coverage")
+    assert (health["AP_percent"], health["India_percent"], health["difference_pp"]) == (
+        "95.1", "62.0", "33.1"
+    )
+    atlas.locator("#openMethods").click()
+    expect(atlas.locator("#tableRows tr")).to_have_count(17)
+
+
+def check_explorer(page):
+    page.get_by_text("Explore the underlying SQL results", exact=True).first.click()
+    expect(page.locator("pre").filter(has_text="survey_gaps").first).to_be_visible(timeout=10000)
+    result = read_download(page, page.get_by_text("Download SQL results", exact=True).first)
+    assert len(result) == 10
+    bank = next(r for r in result if r["survey"] == "NFHS-6" and r["measure"] == "banking")
+    assert float(bank["gap"]) == -1.3
+
+
 def check(browser, url, filename, width, height):
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
     page.route("**/*", lambda route: route.continue_()
@@ -60,6 +111,9 @@ def check(browser, url, filename, width, height):
         atlas.locator("button[data-view='overview']:visible").first.click()
         expect(atlas.locator("button[data-key='mobile']:visible").first).to_be_visible()
         check_width(atlas)
+        check_exports(page, atlas)
+        if url == STREAMLIT:
+            check_explorer(page)
         print(f"Passed {url} at {width}px, saved {filename}")
     except Exception:
         page.screenshot(path=SITE.parent / f"failure-{filename}", full_page=True, timeout=5000)
