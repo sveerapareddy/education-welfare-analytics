@@ -1,0 +1,57 @@
+name: Verify offline installation on Apple silicon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - requirements.txt
+      - .github/workflows/macos.yml
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Collect binary packages from PyPI
+        run: |
+          test "$(uname -m)" = arm64
+          python -m pip download --only-binary=:all: --dest outputs/wheels -r requirements.txt
+          cd outputs/wheels
+          shasum -a 256 *.whl > SHA256SUMS
+      - name: Test a fresh environment with package indexes disabled
+        env:
+          PIP_NO_INDEX: '1'
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --find-links=outputs/wheels -r requirements.txt
+          python -m pip check
+          python -m unittest discover -s tests -v
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          app = AppTest.from_file("app.py", default_timeout=30).run()
+          assert not app.exception and not app.error
+          app.selectbox[0].select("Change in the size of the gap").run()
+          assert not app.exception and "gap_changes" in app.code[0].value
+          PY
+      - name: Save tested packages for offline setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-arm64-python312
+          path: outputs/wheels/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
