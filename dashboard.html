@@ -1,0 +1,357 @@
+<style>
+#atlas{--ink:#142f32;--muted:#55686a;--teal:#006d66;--rust:#a84420;--line:#d7dfd9;--paper:#f8f8f3;--soft:#e7f2ed;--serif:Georgia,"Times New Roman",serif;box-sizing:border-box;background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal;text-align:left;isolation:isolate;overflow-wrap:break-word}
+#atlas *,#atlas *:before,#atlas *:after{box-sizing:border-box}
+#atlas :is(h1,h2,h3,p,ul,fieldset,figure){padding:0;margin:0;color:inherit;font-family:inherit}
+#atlas :is(button,select,a){color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+#atlas button{background:none;padding:0;border:0;border-radius:0;letter-spacing:inherit;text-transform:none}
+#atlas :is(a,button,select,summary):focus-visible{outline:3px solid #ca6e38;outline-offset:3px}
+#atlas :is(button,a):hover{color:var(--teal)}
+#atlas .shell{max-width:1280px;padding:0 46px 24px;margin:auto}
+#atlas .flex{display:flex;align-items:center;gap:10px}
+#atlas .between{justify-content:space-between;flex-wrap:wrap}
+#atlas .mast{min-height:76px;border-bottom:1px solid var(--line)}
+#atlas .brand{font-size:17px;font-weight:700;letter-spacing:-.5px}
+#atlas .logo{width:36px;height:36px;color:var(--teal)}
+#atlas .publisher{font-weight:450;font-size:13px;padding-left:16px;margin-left:6px;border-left:1px solid #bfcac3;color:var(--muted);letter-spacing:0}
+#atlas .actions{gap:22px;font-size:13px;font-weight:600}
+#atlas .outline{border:1px solid #b9c8c1;border-radius:7px;padding:10px 15px;min-height:42px;background:#fff}
+#atlas .outline:hover{background:var(--soft);border-color:#9dbaaf}
+#atlas .hero{padding:34px 0 24px}
+#atlas h1{font:normal clamp(34px,4.4vw,60px)/1.07 var(--serif);letter-spacing:-.046em;color:#123338}
+#atlas .hero p{color:var(--muted);margin-top:11px;font-size:16px}
+#atlas .controls{margin-bottom:22px;border-bottom:1px solid var(--line);gap:12px}
+#atlas .views{gap:28px}
+#atlas .views button{position:relative;padding:15px 0 17px;font-size:14px;min-height:52px;color:var(--muted);font-weight:550}
+#atlas .views button[aria-pressed=true],#atlas .views button:hover{color:var(--teal)}
+#atlas .views button[aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--teal)}
+#atlas .choose{gap:9px;margin-bottom:5px}
+#atlas .choose label{color:var(--muted);font-size:13px}
+#atlas select{background:white;border:1px solid #bdccc6;padding:8px 10px;border-radius:6px;font-size:13px;min-height:39px;font-weight:550;max-width:100%}
+#atlas [hidden]{display:none!important}
+#atlas .layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(292px,1fr);gap:20px;align-items:stretch}
+#atlas .chart{border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden}
+#atlas .charthead{padding:23px 24px 16px}
+#atlas h2{font:normal 25px/1.2 var(--serif);letter-spacing:-.7px}
+#atlas .charthead p{font-size:13px;color:var(--muted);margin-top:5px}
+#atlas .axis,#atlas .pair{display:grid;width:100%;grid-template-columns:1.27fr 1.62fr .41fr .41fr .49fr;align-items:center;gap:14px;padding:0 23px}
+#atlas .axis{font-size:12px;font-weight:600;color:var(--muted);height:37px;border-bottom:1px solid #e5e9e5}
+#atlas .axis span:nth-child(n+3){text-align:right}
+#atlas .ticks{display:flex;justify-content:space-between;font-size:11px;font-weight:450;color:#647877}
+#atlas .pair{min-height:59px;border-bottom:1px solid #e7ece9;text-align:left;position:relative;transition:background .15s ease}
+#atlas .pair:hover{background:#f2f7f4}
+#atlas .pair[aria-pressed=true]{background:var(--soft);box-shadow:inset 4px 0 var(--teal)}
+#atlas .pair:focus-visible{outline-offset:-3px}
+#atlas .metric{font-size:14px;font-weight:650;line-height:1.2}
+#atlas .metric small{display:block;margin-top:4px;color:#57696b;font-weight:400;font-size:11.5px}
+#atlas .plot{position:relative;display:block;height:100%;min-height:36px;background:linear-gradient(to right,#dbe3df 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid #dbe3df}
+#atlas .track{position:absolute;left:var(--left);top:calc(50% - 1.5px);width:var(--width);height:3px;background:#a5b9b1;border-radius:4px}
+#atlas .marker{position:absolute;left:var(--x);top:50%;transform:translate(-50%,calc(-50% + var(--off,0px)));width:12px;height:12px;box-shadow:0 0 0 1.5px white}
+#atlas .a{background:var(--teal);border-radius:50%}
+#atlas .b{background:var(--rust);border-radius:2px;width:10px;height:10px}
+#atlas .sample{display:inline-block;vertical-align:1px;width:8px;height:8px;margin-right:5px}
+#atlas .num{font-size:13.5px;font-weight:600;text-align:right;white-space:nowrap}
+#atlas .first{color:var(--teal)}
+#atlas .second{color:var(--rust)}
+#atlas .diff{font-weight:670;color:var(--ink)}
+#atlas .pair small.mobilelabel{display:none}
+#atlas .chartnote{display:block;color:var(--muted);font-size:12px;padding:13px 23px 15px}
+#atlas .focus{color:#fff;background:#103f42;position:relative;border-radius:14px;padding:26px 27px;display:flex;flex-direction:column;overflow:hidden}
+#atlas .focus .overline{display:flex;gap:8px;align-items:center;font-size:11px;letter-spacing:1.6px;color:#aecec9;font-weight:600;text-transform:uppercase;margin-bottom:24px}
+#atlas .focus .overline:before{content:"";display:inline-block;height:2px;width:19px;background:#e9a26e}
+#atlas .focus h2{font-size:26px;letter-spacing:-.6px;color:#fff}
+#atlas .focus .big{font:normal 66px/1.08 var(--serif);letter-spacing:-3px;color:#fff;margin:14px 0 2px}
+#atlas .big em{font:normal 22px var(--serif);color:#b9d9d4;letter-spacing:0}
+#atlas .focus .interpret{color:#cee4df;font-size:14px;line-height:1.45;min-height:42px}
+#atlas .bars{display:grid;gap:10px;margin:20px 0}
+#atlas .barrow{display:grid;grid-template-columns:57px 1fr 52px;align-items:center;gap:12px;font-size:13px;color:#eef8f5}
+#atlas .barrow b{text-align:right;font-weight:600}
+#atlas .rail{height:7px;border-radius:3px;background:#326062;overflow:hidden}
+#atlas .rail i{display:block;height:100%;background:#8ad9c4;border-radius:3px}
+#atlas .barrow:nth-child(2) i{background:#f4b385}
+#atlas .context{padding-top:17px;margin-top:auto;border-top:1px solid #416a6a}
+#atlas .context p{font-size:13px;line-height:1.55;color:#e1efeb}
+#atlas .focus a{display:inline-flex;gap:5px;align-items:center;color:#f5c5a3;margin-top:15px;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+#atlas .focus a:hover{color:white}
+#atlas .bottom{margin-top:27px;display:grid;grid-template-columns:1fr 1fr;gap:32px;border-top:1px solid #cdd8d2;padding:25px 0}
+#atlas .bottom h2{font-size:22px;margin-bottom:9px}
+#atlas .bottom p{font-size:14px;color:#4e6261;max-width:62ch;line-height:1.6}
+#atlas .bottom a,#atlas .method a,#atlas .by a{text-decoration:underline;text-decoration-color:#81a39e;text-underline-offset:3px}
+#atlas .method{border-block:1px solid var(--line);font-size:14px}
+#atlas summary{cursor:pointer;font-weight:600;padding:16px 0}
+#atlas .method p{max-width:96ch;margin-bottom:12px;color:#425959}
+#atlas .by{padding:18px 0 0;font-size:12px;color:var(--muted)}
+#atlas .tablewrap{overflow-x:auto;margin:12px 0 20px}
+#atlas table{border-collapse:collapse;white-space:nowrap;width:100%;color:var(--ink);font-size:13px}
+#atlas th,#atlas td{border:0;border-bottom:1px solid var(--line);padding:9px 12px;text-align:right}
+#atlas :is(th,td):first-child{text-align:left;padding-left:0}
+#atlas tr:hover{background:var(--soft)}
+#atlas .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:951px) and (max-width:1120px){
+ #atlas .shell{padding:0 25px 20px}#atlas .axis,#atlas .pair{padding:0 15px;gap:10px;grid-template-columns:1.25fr 1.18fr .44fr .44fr .54fr}
+}
+@media(max-width:950px){
+ #atlas .shell{padding:0 24px 20px}#atlas .layout{grid-template-columns:1fr}
+ #atlas .focus{display:grid;grid-template-columns:1fr 1fr;column-gap:25px;align-items:center}#atlas .focus .overline{margin-bottom:12px}
+ #atlas .context{grid-column:1/-1;margin-top:12px}
+ #atlas .publisher{display:none}#atlas .controls{gap:8px}#atlas .views{gap:20px}#atlas .choose label{display:none}
+}
+@media(max-width:700px){
+ #atlas .shell{padding:0 16px 18px}#atlas .mast{min-height:65px;gap:7px}#atlas .brand{font-size:15px;gap:6px}
+ #atlas .logo{width:28px;height:28px}#atlas .actions{gap:12px;font-size:12px}#atlas .outline{padding:7px 10px;gap:6px}
+ #atlas .actions .long,#atlas .actions a svg{display:none}
+ #atlas .hero{padding:25px 0 15px}#atlas .hero p{font-size:14px;line-height:1.5;margin-top:8px}
+ #atlas .views{width:100%;justify-content:space-between;gap:5px}#atlas .views button{font-size:13px;min-height:44px;padding:12px 0}
+ #atlas .controls{border:none;margin-bottom:13px;gap:12px}#atlas .choose{width:100%;justify-content:space-between;margin:0}
+ #atlas .choose label{display:block}#atlas .views{border-bottom:1px solid var(--line)}#atlas select{min-height:44px}
+ #atlas .charthead{padding:18px 15px 12px}#atlas h2{font-size:22px}#atlas .charthead p{font-size:12.5px}
+ #atlas .axis,#atlas .pair{grid-template-columns:minmax(0,1fr) 52px 51px 53px;gap:5px;padding:0 14px}
+ #atlas .axis{font-size:11.5px;height:32px}#atlas .ticks{display:none}#atlas .pair{min-height:86px;padding-block:12px;row-gap:9px}
+ #atlas .metric{font-size:12.8px}#atlas .metric small{font-size:11px}#atlas .plot{grid-column:1/-1;grid-row:2;min-height:16px;height:16px;margin-inline:4px}
+ #atlas .plot:before{content:"";position:absolute;top:50%;width:100%;border-bottom:1px solid #d3ded9}
+ #atlas .num{font-size:12.4px}#atlas .chartnote{padding:12px 15px}#atlas .focus{display:block;padding:23px}
+ #atlas .bottom{grid-template-columns:1fr;gap:22px}#atlas .focus .big{font-size:54px}#atlas .by{align-items:flex-start;gap:10px}#atlas .marker{width:10px;height:10px}
+}
+@media(max-width:374px){#atlas .shell{padding-inline:10px}#atlas .actions{gap:7px}#atlas .logo{display:none}#atlas .pair,#atlas .axis{padding-inline:9px;grid-template-columns:1fr 46px 46px 47px}}
+@media(prefers-reduced-motion:reduce){#atlas *{transition:none!important}}
+@media print{#atlas .actions,#atlas .controls{display:none}#atlas .shell{padding:0}#atlas .layout{display:block}#atlas .focus{margin-top:16px;break-inside:avoid;print-color-adjust:exact}}
+</style>
+<div id="atlas" lang="en">
+  <div class="shell">
+    <div class="mast flex between">
+      <div class="brand flex">
+        <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M3 7Q12 7 18 13V33Q11 27 3 27ZM37 7Q28 7 22 13V33Q29 27 37 27Z" fill="currentColor"/>
+          <path d="M7 14L14 17M7 19L14 22M26 21L33 17" stroke="#f8f8f3" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="20" cy="6" r="3.7" fill="#b95326"/>
+        </svg>
+        Andhra Pradesh <span class="publisher">National Family Health Survey</span>
+      </div>
+      <div class="actions flex">
+        <a href="#methods" id="openMethods" class="flex"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v6m0-10v2"/></svg>Sources</a>
+        <button id="csv" class="flex outline" aria-label="Download CSV for the current view">
+          <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v5h14v-5"/></svg><span>Download<span class="long"> CSV</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1>Education &amp; public welfare</h1>
+      <p>Explore gaps in schooling, digital access and essential services across Andhra Pradesh.</p>
+    </div>
+    <div class="controls flex between">
+      <div class="views flex" role="group" aria-label="Comparison">
+        <button data-view="overview" aria-pressed="true">Urban &amp; rural</button>
+        <button data-view="change" aria-pressed="false">Change over time</button>
+        <button data-view="compare" aria-pressed="false">State vs India</button>
+      </div>
+      <div class="choose flex"><label for="period">Survey round</label><select id="period"><option value="NFHS-6">NFHS-6 · 2023–24</option><option value="NFHS-5">NFHS-5 · 2019–20</option></select></div>
+      <div class="choose flex" hidden><label for="area">Population</label><select id="area"><option value="total">Overall</option><option value="urban">Urban</option><option value="rural">Rural</option></select></div>
+    </div>
+    <div class="layout">
+      <section class="chart" aria-labelledby="chartTitle">
+        <div class="charthead"><h2 id="chartTitle">Urban and rural estimates</h2><p id="chartIntro">Loading the survey comparisons…</p></div>
+        <div id="axis" class="axis" aria-hidden="true"></div>
+        <div id="pairs" role="group" aria-label="Select an indicator"></div>
+        <div class="chartnote" id="unit"></div>
+      </section>
+      <section aria-label="Selected indicator" class="focus" id="focus" aria-live="polite"></section>
+    </div>
+    <div class="bottom">
+      <div><h2 id="findingTitle">What changed?</h2><p id="finding"></p></div>
+      <div><h2>Planning implication</h2><p id="action"></p></div>
+    </div>
+    <details class="method" id="methods">
+      <summary>Sources, definitions and data table</summary>
+      <p>India’s Ministry of Health and Family Welfare and the International Institute for Population Sciences publish these group estimates. NFHS-5 covers 2019–21 nationally and its Andhra Pradesh sheet is labelled 2019–20. NFHS-6 covers 2023–24. Each PDF link below opens the published indicator table.</p>
+      <p>Totals use survey weights. Differences are in percentage points (pp). The size of a gap is its distance from zero. A change in sign indicates a change in which area has the higher estimate. The surveys do not follow the same individuals. Published percentages alone cannot demonstrate causation or statistical significance.</p>
+      <p><strong>Health coverage</strong> counts households with at least one usual member covered by health insurance or a financing scheme. The earlier Andhra Pradesh total differs between the <a id="original">original table</a> (70.2%) and the <a id="later">later comparison column</a> (80.2%). We exclude that trend. India includes Andhra Pradesh.</p>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="All published estimates"><table>
+        <caption class="sr">Published percentages for each geography and survey</caption>
+        <thead><tr><th scope="col">Indicator</th><th scope="col">Geography</th><th scope="col">Survey</th><th scope="col">Urban</th><th scope="col">Rural</th><th scope="col">Total</th><th scope="col">PDF source</th></tr></thead>
+        <tbody id="tableRows"></tbody>
+      </table></div>
+    </details>
+    <div class="by flex between"><span>Independent analysis by <a href="https://github.com/sveerapareddy">Sravani Veerapareddy</a></span><div class="flex"><a href="https://github.com/sveerapareddy/education-welfare-analytics/blob/main/docs/analysis.md">Findings</a> · <a href="https://github.com/sveerapareddy/education-welfare-analytics">View on GitHub ↗</a></div></div>
+  </div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const data = __NFHS_PAYLOAD__;
+  const root = document.querySelector('#atlas');
+  if (!root || root.dataset.ready) return;
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const pct = v => v.toFixed(1) + '%';
+  const sign = v => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v).toFixed(1);
+  const ap = 'Andhra Pradesh';
+  const current = 'NFHS-6', prior = 'NFHS-5';
+  const women = 'Women aged 15–49';
+  const meta = {
+    mobile: ['Personal mobile use', women,
+      'Having a phone for personal use does not tell us whether it is a smartphone or has an affordable data plan.',
+      'Keep downloadable and printed lessons available. Ask learners whether a device is reliably available during class hours.'],
+    schooling: ['10+ years of school', women,
+      'Years of schooling describe educational attainment. These figures do not measure learning quality or exam results.',
+      'Check prior learning with a short assessment before assigning course levels. Offer a foundation module and track completion by area.'],
+    internet: ['Ever used internet', women,
+      'A single use counts. This measure cannot establish regular internet access, connection quality or readiness for online classes.',
+      'Pilot low-bandwidth materials alongside online sessions. Compare first-lesson completion by area and delivery mode.'],
+    attendance: ['Ever attended school', 'Girls and women aged 6+',
+      'This measure includes girls and adults who have ever attended school. It cannot describe current enrolment or attendance.',
+      'Check age-specific enrolment and retention data before designing an intervention for children who are out of school.'],
+    banking: ['Personal bank use', women,
+      'This measures use of a bank or savings account by the woman herself. It cannot confirm that a welfare payment arrived.',
+      'Offer assisted account enquiries and track how often an issue is resolved on the first contact. Measure benefit receipt separately.'],
+    coverage: ['Health coverage', 'Households',
+      'At least one usual household member has health insurance or financing coverage. Other people in the household may be uninsured.',
+      'Ask about individual coverage and barriers to enrolment before planning outreach. Report results only at group level.']
+  };
+  const pdf = row => data.sources[row.survey] + '#page=' + row.pdf_page;
+  const rowFor = (k, survey=current, where=ap) =>
+    data.rows.find(r => r.measure===k && r.survey===survey && r.geography===where);
+  const link = r => '<a target="_blank" rel="noopener noreferrer" href="'+pdf(r)+'">'+r.survey+' · page '+r.pdf_page+' · row '+r.indicator_number+' ↗</a>';
+  let view='overview', key='mobile', displayed=[];
+  const labels = {urban:'Urban', rural:'Rural', total:'Overall'};
+  const state = () => {
+    const period = q('#period').value, area=q('#area').value;
+    if (view === 'change') return {names:['NFHS-5','NFHS-6'], unit:'Change', top:'Change in the urban–rural gap',
+      intro:'Distance between the two estimates in percentage points, regardless of direction.',
+      note:'Change = later size minus earlier size. Negative values indicate a narrower gap. Health coverage has no comparable baseline.',
+      max:30, period:current, area:'total'};
+    if (view === 'compare') return {names:['AP','India'], unit:'Diff.', top:'Andhra Pradesh and India',
+      intro:'NFHS-6, 2023–24 · '+labels[area]+' estimates. The national estimate includes Andhra Pradesh.',
+      note:'Difference = Andhra Pradesh minus India, in percentage points (pp). Both figures use published survey weights.',
+      max:100, period:current, area};
+    return {names:['Urban','Rural'], unit:'Gap', top:'Urban and rural estimates',
+      intro:period+' · Select an indicator for details and the original survey table.',
+      note:'Gap = urban minus rural, in percentage points (pp). A negative gap means the rural estimate is higher.'+
+        (period===prior?' Health coverage is excluded because the sources disagree.':''),
+      max:100, period, area:'total'};
+  };
+  function values(k,s) {
+    const r=rowFor(k,s.period);
+    if (view==='change') {
+      const g=data.gaps.find(x=>x.measure===k);
+      return {k,r,a:Math.abs(g.gap_5),b:Math.abs(g.gap_6),d:g.absolute_change_pp};
+    }
+    if (view==='compare') {
+      const a=r[s.area], b=rowFor(k,current,'India')[s.area];
+      return {k,r,a,b,d:Math.round((a-b)*10)/10};
+    }
+    return {k,r,a:r.urban,b:r.rural,d:r.gap};
+  }
+  const fmt = v => view==='change' ? v.toFixed(1) : pct(v);
+  function plot(item,s) {
+    const {k,a,b,d}=item;
+    const x=a/s.max*100,y=b/s.max*100;
+    const offset=Math.abs(x-y)<7?6:0;
+    const summary=meta[k][0]+', '+meta[k][1]+'. '+s.names[0]+' '+fmt(a)+', '+s.names[1]+' '+fmt(b)+'. Difference '+sign(d)+' percentage points.';
+    return `<button class="pair" data-key="${k}" aria-label="${summary}" aria-pressed="${key===k}">
+      <span class="metric">${meta[k][0]}<small>${meta[k][1]}</small></span>
+      <span class="plot" aria-hidden="true">
+        <span class="track" style="--left:${Math.min(x,y)}%;--width:${Math.abs(x-y)}%"></span>
+        <i class="marker a" style="--x:${x}%;--off:${-offset}px"></i>
+        <i class="marker b" style="--x:${y}%;--off:${offset}px"></i>
+      </span>
+      <span class="num first">${fmt(a)}</span><span class="num second">${fmt(b)}</span>
+      <span class="num diff">${sign(d)}</span></button>`;
+  }
+  function detail() {
+    const s=state(), {r,a,b,d}=displayed.find(t=>t.k===key);
+    const [name,population,limit,action]=meta[key];
+    let explanation, title, finding, links=link(r);
+    if (view==='change') {
+      explanation=d===0?'The gap was unchanged.':'The gap '+(d<0?'narrowed':'widened')+' between survey rounds.';
+      title='Direction matters';
+      const g=data.gaps.find(t=>t.measure===key);
+      finding='The signed gap was '+sign(g.gap_5)+' pp in NFHS-5 and '+sign(g.gap_6)+' pp in NFHS-6. '+
+        (g.leader_5!==g.leader_6?'The higher estimate switched from urban to rural areas. ':'The urban estimate was higher in both surveys. ')+
+        'The change chart compares the size of each gap.';
+      links=link(rowFor(key,prior))+' &nbsp; '+links;
+    } else if (view==='compare') {
+      explanation='The state estimate was '+(d>0?'above':d<0?'below':'equal to')+' the national estimate for '+labels[s.area].toLowerCase()+' figures.';
+      title='National comparison';
+      finding='For '+population.toLowerCase()+', the '+labels[s.area].toLowerCase()+' estimate was '+pct(a)+' in Andhra Pradesh and '+pct(b)+' across India. The national result includes the state.';
+      links='AP '+links+' &nbsp; India '+link(rowFor(key,current,'India'));
+    } else {
+      explanation='The '+(d>=0?'urban':'rural')+' estimate was higher. The statewide estimate was '+pct(r.total)+'.';
+      if(key==='coverage'){
+        title='Why only one survey?';
+        finding='The earlier state total is 70.2% in the original publication and 80.2% in the subsequent comparison table. The change is withheld until those values can be reconciled.';
+      } else {
+        const g=data.gaps.find(t=>t.measure===key);
+        const rural=data.changes.find(t=>t.measure===key&&t.area==='Rural');
+        title='What changed?';
+        finding='Between NFHS-5 and NFHS-6, the rural estimate rose from '+pct(rural.from_pct)+' to '+pct(rural.to_pct)+'. The urban–rural gap '+g.trend.toLowerCase()+' by '+Math.abs(g.absolute_change_pp).toFixed(1)+' pp.'+(g.leader_5===g.leader_6?'':' The rural estimate is now higher.');
+      }
+    }
+    const bar=(label,value)=>`<div class="barrow"><span>${label}</span><span class="rail"><i style="width:${value/s.max*100}%"></i></span><b>${fmt(value)}</b></div>`;
+    q('#focus').innerHTML=`<div><div class="overline">${view==='change'?'Change in gap':s.period+' · '+(view==='compare'?labels[s.area]:'Andhra Pradesh')}</div>
+      <h2>${name}</h2><p class="big">${Math.abs(d).toFixed(1)} <em>pp</em></p>
+      <div class="interpret">${explanation}</div></div>
+      <div class="bars">${bar(s.names[0],a)}${bar(s.names[1],b)}</div>
+      <div class="context"><p>${limit}</p>${links}</div>`;
+    q('#findingTitle').textContent=title;
+    q('#finding').textContent=finding;
+    q('#action').textContent=action;
+    all('button[data-key]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  }
+  function render() {
+    const s=state();
+    q('#period').parentElement.hidden = view!=='overview';
+    q('#area').parentElement.hidden = view!=='compare';
+    all('[data-view]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===view)));
+    const keys=Object.keys(meta).filter(k=>k!=='coverage'||(view!=='change'&&s.period===current));
+    if(!keys.includes(key)) key='mobile';
+    displayed=keys.map(k=>values(k,s));
+    q('#chartTitle').textContent=s.top;
+    q('#chartIntro').textContent=s.intro;
+    q('#unit').textContent=s.note;
+    const ticks=(view==='change'?['0','7.5','15','22.5','30 pp']:['0','25','50','75','100%']);
+    q('#axis').innerHTML=`<span>Indicator</span><span class="ticks">${ticks.map(t=>'<span>'+t+'</span>').join('')}</span>
+      <span class="first"><i class="sample a"></i>${s.names[0]}</span>
+      <span class="second"><i class="sample b"></i>${s.names[1]}</span>
+      <span>${s.unit}</span>`;
+    q('#pairs').innerHTML=displayed.map(item=>plot(item,s)).join('');
+    detail();
+  }
+  function download() {
+    const s=state();
+    const suffix = view==='change'?'_absolute_gap_pp':'_percent';
+    const list=[['indicator','population','rounds','area',s.names[0]+suffix,s.names[1]+suffix,'difference_pp','first_source','second_source']];
+    for(const {k,r,a,b,d} of displayed){
+      const r1=view==='change'?rowFor(k,prior):r, r2=view==='compare'?rowFor(k,current,'India'):r;
+      list.push([meta[k][0],meta[k][1],view==='change'?'NFHS-5 to NFHS-6':s.period,view==='compare'?s.area:'urban and rural',
+        a.toFixed(1),b.toFixed(1),d.toFixed(1),pdf(r1),pdf(r2)]);
+    }
+    const csv=list.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+    const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a'); a.href=url;
+    a.download='andhra-pradesh-'+view+'-'+(view==='compare'?s.area:view==='change'?'both':s.period)+'.csv';
+    root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  try {
+    q('#original').href=data.sources[prior]+'#page=16';
+    q('#later').href=data.sources[current]+'#page=31';
+    q('#tableRows').innerHTML=data.rows.map(r=>`<tr><th scope="row">${meta[r.measure][0]}</th><td>${r.geography}</td><td>${r.survey}</td><td>${pct(r.urban)}</td><td>${pct(r.rural)}</td><td>${pct(r.total)}</td><td>${link(r)}</td></tr>`).join('');
+    all('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{view=btn.dataset.view;render()}));
+    all('select').forEach(el=>el.addEventListener('change',render));
+    q('#pairs').addEventListener('click',e=>{
+      const btn=e.target.closest('[data-key]'); if(!btn)return;
+      key=btn.dataset.key;detail();
+      if (window.matchMedia('(max-width: 950px)').matches) q('#focus').scrollIntoView({block:'nearest'});
+    });
+    q('#openMethods').addEventListener('click',e=>{
+      e.preventDefault(); q('#methods').open=true; q('#methods summary').focus();q('#methods').scrollIntoView();
+    });
+    q('#csv').addEventListener('click',download);
+    if(!data.rows.length)throw Error('No observations');
+    render();
+    root.dataset.ready='true';
+  } catch (e) {
+    q('#chartIntro').textContent='The estimates could not be displayed. Please consult the source notes on GitHub.';
+    q('#csv').disabled=true;
+    console.error(e);
+  }
+})();
+</script>
