@@ -1,0 +1,24 @@
+# Local tools and generated files
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.DS_Store
+
+# Credentials, scratch files and local databases
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+*.sqlite*
+*.db
+private/
+outputs/
+
+# Allow only the reviewed aggregate extracts
+data/*
+!data/andhra_pradesh_nfhs.csv
+!data/nfhs6_benchmarks.csv
