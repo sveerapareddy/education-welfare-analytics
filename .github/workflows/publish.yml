@@ -1,0 +1,80 @@
+name: Test and publish dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install project and browser dependencies
+        run: |
+          python -m pip install -r requirements.txt playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Test and build from source
+        run: |
+          python -m unittest discover -s tests -v
+          python analytics.py --db outputs/analysis.sqlite
+          python dashboard.py --out outputs/site
+      - name: Verify static and Streamlit dashboards in Chromium
+        shell: bash
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 --directory outputs/site &
+          static_pid=$!
+          python -m streamlit run app.py --server.headless true --server.address 127.0.0.1 \
+            --server.port 8501 --browser.gatherUsageStats false > outputs/streamlit.log 2>&1 &
+          streamlit_pid=$!
+          trap 'kill "$static_pid" "$streamlit_pid" 2>/dev/null || true' EXIT
+          for url in http://127.0.0.1:8000/ http://127.0.0.1:8501/_stcore/health; do
+            curl -fsS --retry 30 --retry-delay 1 --retry-connrefused "$url" -o /dev/null
+          done
+          python tests/browser_check.py
+      - name: Save browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-diagnostics
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            outputs/*.png
+            outputs/site/*.png
+            outputs/streamlit.log
+      - name: Package verified public files
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: outputs/site
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
