@@ -163,14 +163,14 @@
       <summary>Sources, definitions and data table</summary>
       <p>India’s Ministry of Health and Family Welfare and the International Institute for Population Sciences publish these group estimates. NFHS-5 covers 2019–21 nationally and its Andhra Pradesh sheet is labelled 2019–20. NFHS-6 covers 2023–24. Each PDF link below opens the published indicator table.</p>
       <p>Totals use survey weights. Differences are in percentage points (pp). The size of a gap is its distance from zero. A change in sign indicates a change in which area has the higher estimate. The surveys do not follow the same individuals. Published percentages alone cannot demonstrate causation or statistical significance.</p>
-      <p><strong>Health coverage</strong> counts households with at least one usual member covered by health insurance or a financing scheme. The earlier Andhra Pradesh total differs between the <a id="original">original table</a> (70.2%) and the <a id="later">later comparison column</a> (80.2%). We exclude that trend. India includes Andhra Pradesh.</p>
+      <p><strong>Health coverage</strong> counts households with at least one usual member covered by health insurance or a financing scheme. The earlier Andhra Pradesh total differs between the <a target="_blank" rel="noopener noreferrer" id="original">original table</a> (70.2%) and the <a target="_blank" rel="noopener noreferrer" id="later">later comparison column</a> (80.2%). We exclude that trend. India includes Andhra Pradesh.</p>
       <div class="tablewrap" tabindex="0" role="region" aria-label="All published estimates"><table>
         <caption class="sr">Published percentages for each geography and survey</caption>
         <thead><tr><th scope="col">Indicator</th><th scope="col">Geography</th><th scope="col">Survey</th><th scope="col">Urban</th><th scope="col">Rural</th><th scope="col">Total</th><th scope="col">PDF source</th></tr></thead>
         <tbody id="tableRows"></tbody>
       </table></div>
     </details>
-    <div class="by flex between"><span>Independent analysis by <a href="https://github.com/sveerapareddy">Sravani Veerapareddy</a></span><div class="flex"><a href="https://github.com/sveerapareddy/education-welfare-analytics/blob/main/docs/analysis.md">Findings</a> · <a href="https://github.com/sveerapareddy/education-welfare-analytics">View on GitHub ↗</a></div></div>
+    <div class="by flex between"><span>Independent analysis by <a target="_blank" rel="noopener noreferrer" href="https://github.com/sveerapareddy">Sravani Veerapareddy</a></span><div class="flex"><a target="_blank" rel="noopener noreferrer" href="https://github.com/sveerapareddy/education-welfare-analytics/blob/main/docs/analysis.md">Findings</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/sveerapareddy/education-welfare-analytics">View on GitHub ↗</a></div></div>
   </div>
 </div>
 <script>
@@ -264,9 +264,9 @@
       explanation=d===0?'The gap was unchanged.':'The gap '+(d<0?'narrowed':'widened')+' between survey rounds.';
       title='Direction matters';
       const g=data.gaps.find(t=>t.measure===key);
-      finding='The signed gap was '+sign(g.gap_5)+' pp in NFHS-5 and '+sign(g.gap_6)+' pp in NFHS-6. '+
-        (g.leader_5!==g.leader_6?'The higher estimate switched from urban to rural areas. ':'The urban estimate was higher in both surveys. ')+
-        'The change chart compares the size of each gap.';
+      const leader=gap=>gap===0?'the estimates were equal':(gap>0?'urban':'rural')+' areas had the higher estimate';
+      finding='In NFHS-5, '+leader(g.gap_5)+' ('+sign(g.gap_5)+' pp). In NFHS-6, '+leader(g.gap_6)+
+        ' ('+sign(g.gap_6)+' pp). The chart compares the size of each gap.';
       links=link(rowFor(key,prior))+' &nbsp; '+links;
     } else if (view==='compare') {
       explanation='The state estimate was '+(d>0?'above':d<0?'below':'equal to')+' the national estimate for '+labels[s.area].toLowerCase()+' figures.';
@@ -274,7 +274,8 @@
       finding='For '+population.toLowerCase()+', the '+labels[s.area].toLowerCase()+' estimate was '+pct(a)+' in Andhra Pradesh and '+pct(b)+' across India. The national result includes the state.';
       links='AP '+links+' &nbsp; India '+link(rowFor(key,current,'India'));
     } else {
-      explanation='The '+(d>=0?'urban':'rural')+' estimate was higher. The statewide estimate was '+pct(r.total)+'.';
+      explanation=(d===0?'The two area estimates were equal.':'The '+(d>0?'urban':'rural')+' estimate was higher.')+
+        ' The statewide estimate was '+pct(r.total)+'.';
       if(key==='coverage'){
         title='Why only one survey?';
         finding='The earlier state total is 70.2% in the original publication and 80.2% in the subsequent comparison table. The change is withheld until those values can be reconciled.';
@@ -282,7 +283,10 @@
         const g=data.gaps.find(t=>t.measure===key);
         const rural=data.changes.find(t=>t.measure===key&&t.area==='Rural');
         title='What changed?';
-        finding='Between NFHS-5 and NFHS-6, the rural estimate rose from '+pct(rural.from_pct)+' to '+pct(rural.to_pct)+'. The urban–rural gap '+g.trend.toLowerCase()+' by '+Math.abs(g.absolute_change_pp).toFixed(1)+' pp.'+(g.leader_5===g.leader_6?'':' The rural estimate is now higher.');
+        const movement=rural.change_pp>0?'rose':rural.change_pp<0?'fell':'was unchanged';
+        const size=g.absolute_change_pp===0?'stayed the same':g.trend.toLowerCase()+' by '+Math.abs(g.absolute_change_pp).toFixed(1)+' pp';
+        finding='Between NFHS-5 and NFHS-6, the rural estimate '+movement+' from '+pct(rural.from_pct)+' to '+pct(rural.to_pct)+'. The urban–rural gap '+size+'.';
+        if(g.gap_5*g.gap_6<0) finding+=' The '+g.leader_6.toLowerCase()+' estimate is now higher.';
       }
     }
     const bar=(label,value)=>`<div class="barrow"><span>${label}</span><span class="rail"><i style="width:${value/s.max*100}%"></i></span><b>${fmt(value)}</b></div>`;
